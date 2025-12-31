@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Contact Management System</title>
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #74ebd5, #acb6e5);
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 85%;
+            margin: 30px auto;
+            background: #ffffff;
+            padding: 25px 35px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+
+        h3 {
+            margin-top: 30px;
+            color: #34495e;
+            border-left: 5px solid #3498db;
+            padding-left: 10px;
+        }
+
+        .form-group {
+            margin-top: 15px;
+        }
+
+        input {
+            padding: 10px;
+            margin: 5px;
+            width: 200px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 10px 18px;
+            margin: 5px;
+            cursor: pointer;
+            background-color: #3498db;
+            border: none;
+            color: white;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 25px;
+            background-color: white;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #3498db;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+
+        #patientDetails {
+            margin-top: 10px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .center {
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Contact Management System</h1>
+
+    <!-- ADD PATIENT -->
+    <h3>Add Contact</h3>
+    <div class="form-group">
+        <input type="number" id="id" placeholder="Contact ID">
+        <input type="text" id="name" placeholder="Contact Name">
+        <input type="number" id="disease" placeholder="Contact Number">
+        <button onclick="addPatient()">Add Contacts</button>
+    </div>
+
+    <!-- DELETE PATIENT -->
+    <h3>Delete Contact</h3>
+    <div class="form-group">
+        <input type="number" id="deleteId" placeholder="Contact ID">
+        <button onclick="deletePatient()">Delete</button>
+    </div>
+
+    <!-- FETCH PATIENT -->
+    <h3>Fetch Contacts Details</h3>
+    <div class="form-group">
+        <input type="number" id="searchId" placeholder="Contact ID">
+        <button onclick="fetchPatient()">Fetch Contact</button>
+        <p id="patientDetails"></p>
+    </div>
+
+    <!-- VIEW ALL PATIENTS -->
+    <h3>All Contact</h3>
+    <div class="center">
+        <button onclick="getPatients()">Refresh List</button>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Contact Name</th>
+            <th>Contact Number</th>
+        </tr>
+        </thead>
+        <tbody id="patientTable"></tbody>
+    </table>
+</div>
+
+<script>
+    const baseUrl = "http://localhost:8081/contacts";
+
+    function addPatient() {
+        const patient = {
+            id: document.getElementById("id").value,
+            name: document.getElementById("name").value,
+            disease: document.getElementById("disease").value
+        };
+
+        fetch(baseUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(patient)
+        })
+        .then(response => response.text())
+        .then(msg => {
+            alert(msg);
+            getPatients();
+        });
+    }
+
+    function getPatients() {
+        fetch(baseUrl)
+        .then(response => response.json())
+        .then(data => {
+            const table = document.getElementById("patientTable");
+            table.innerHTML = "";
+            data.forEach(p => {
+                table.innerHTML += `
+                    <tr>
+                        <td>${p.id}</td>
+                        <td>${p.name}</td>
+                        <td>${p.disease}</td>
+                    </tr>
+                `;
+            });
+        });
+    }
+
+    function deletePatient() {
+        const id = document.getElementById("deleteId").value;
+
+        fetch(`${baseUrl}/${id}`, { method: "DELETE" })
+        .then(response => response.text())
+        .then(msg => {
+            alert(msg);
+            getPatients();
+        });
+    }
+
+    function fetchPatient() {
+        const id = document.getElementById("searchId").value;
+
+        fetch(`${baseUrl}/search?id=${id}`)
+        .then(response => response.json())
+        .then(p => {
+            document.getElementById("patientDetails").innerText =
+                p ? `ID: ${p.id}, Name: ${p.name}, Contact: ${p.disease}`
+                  : "Patient not found";
+        });
+    }
+</script>
+
+</body>
+</html>
